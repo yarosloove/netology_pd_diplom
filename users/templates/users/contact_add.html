@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}Добавить адрес доставки - YaroslavShop{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'frontend-profile' %}">Профиль</a></li>
+            <li class="breadcrumb-item active">Добавить адрес</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-geo-alt me-2"></i>Добавить адрес доставки
+                    </h4>
+                </div>
+
+                <div class="card-body">
+                    {% if messages %}
+                    <div class="messages mb-3">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="bi
+                                {% if message.tags == 'success' %}bi-check-circle
+                                {% elif message.tags == 'error' %}bi-x-circle
+                                {% elif message.tags == 'warning' %}bi-exclamation-triangle
+                                {% else %}bi-info-circle{% endif %} me-2
+                            "></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <h6>Ошибки в форме:</h6>
+                            <ul class="mb-0">
+                                {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                <li><strong>{{ field }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                <label for="id_contact_type" class="form-label">Тип адреса *</label>
+                                <select class="form-select" id="id_contact_type" name="contact_type" required>
+                                    <option value="shipping" {% if form.contact_type.value == 'shipping' %}selected{% endif %}>
+                                    Адрес доставки
+                                    </option>
+                                    <option value="billing" {% if form.contact_type.value == 'billing' %}selected{% endif %}>
+                                    Платежный адрес
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="id_city" class="form-label">Город *</label>
+                                <input type="text" class="form-control" id="id_city" name="city"
+                                       value="{{ form.city.value|default_if_none:'' }}"
+                                       placeholder="Например: Ярославль" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_street" class="form-label">Улица *</label>
+                            <input type="text" class="form-control" id="id_street" name="street"
+                                   value="{{ form.street.value|default_if_none:'' }}"
+                                   placeholder="Например: Ленина" required>
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-3 mb-3">
+                                <label for="id_house" class="form-label">Дом *</label>
+                                <input type="text" class="form-control" id="id_house" name="house"
+                                       value="{{ form.house.value|default_if_none:'' }}"
+                                       placeholder="10" required>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label for="id_structure" class="form-label">Корпус</label>
+                                <input type="text" class="form-control" id="id_structure" name="structure"
+                                       value="{{ form.structure.value|default_if_none:'' }}"
+                                       placeholder="1А">
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label for="id_building" class="form-label">Строение</label>
+                                <input type="text" class="form-control" id="id_building" name="building"
+                                       value="{{ form.building.value|default_if_none:'' }}"
+                                       placeholder="2">
+                            </div>
+
+
+                            <div class="col-md-3 mb-3">
+                                <label for="id_apartment" class="form-label">Квартира/Офис</label>
+                                <input type="text" class="form-control" id="id_apartment" name="apartment"
+                                       value="{{ form.apartment.value|default_if_none:'' }}"
+                                       placeholder="25">
+                            </div>
+                        </div>
+
+
+                        <div class="mb-3">
+                            <label for="id_phone" class="form-label">Телефон для связи *</label>
+                            <input type="tel" class="form-control" id="id_phone" name="phone"
+                                   value="{{ form.phone.value|default_if_none:'' }}"
+                                   placeholder="+7 (999) 123-45-67" required>
+                        </div>
+
+
+                        <div class="mb-4">
+                            <label for="id_description" class="form-label">Описание (комментарий)</label>
+                            <textarea class="form-control" id="id_description" name="description" rows="3"
+                                      placeholder="Например: код домофона, этаж, подъезд">{{ form.description.value|default_if_none:'' }}</textarea>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'frontend-profile' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-arrow-left me-1"></i>Назад к профилю
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-1"></i>Сохранить адрес
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% if user.contacts.all %}
+            <div class="card shadow mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul me-2"></i>Мои адреса ({{ user.contacts.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for contact in user.contacts.all %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">
+                                    <i class="bi {% if contact.contact_type == 'shipping' %}bi-truck{% else %}bi-credit-card{% endif %} me-1"></i>
+                                    {% if contact.contact_type == 'shipping' %}Адрес доставки{% else %}Платежный
+                                    адрес{%endif %}
+
+                                </h6>
+                                <div>
+                                    <a href="{% url 'frontend-contact_edit' contact.pk %}"
+                                       class="btn btn-sm btn-outline-primary me-1">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'frontend-contact_delete' contact.pk %}"
+                                       class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <p class="mb-1">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                {{ contact.get_full_address }}
+                            </p>
+                            <small class="text-muted">
+                                <i class="bi bi-telephone me-1"></i>{{ contact.phone }}
+                            </small>
+                            {% if contact.description %}
+                            <p class="mt-2 mb-0">
+                                <i class="bi bi-chat-text me-1"></i>
+                                <small>{{ contact.description }}</small>
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Маска для телефона
+        const phoneInput = document.getElementById('id_phone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                if (value.length > 0) {
+                    if (value[0] === '8') {
+                        value = '7' + value.substring(1);
+                    }
+                    
+                    let formattedValue = '+7 (';
+                    
+                    if (value.length > 1) {
+                        formattedValue += value.substring(1, 4);
+                    }
+                    if (value.length >= 4) {
+                        formattedValue += ') ' + value.substring(4, 7);
+                    }
+                    if (value.length >= 7) {
+                        formattedValue += '-' + value.substring(7, 9);
+                    }
+                    if (value.length >= 9) {
+                        formattedValue += '-' + value.substring(9, 11);
+                    }
+                    
+                    e.target.value = formattedValue;
+                }
+            });
+        }
+
+        // Предотвращение множественной отправки формы
+        const form = document.querySelector('form');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        
+        if (form && submitBtn) {
+            form.addEventListener('submit', function(e) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Сохранение...';
+            });
+        }
+    });
+</script>
+{% endblock %}
+[file content end]

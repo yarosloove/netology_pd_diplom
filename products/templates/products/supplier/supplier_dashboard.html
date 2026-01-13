@@ -1,0 +1,151 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Панель управления магазина{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h1 class="mb-4">Панель управления магазина</h1>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Информация о магазине</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Название:</strong> {{ shop.name }}</p>
+                            <p><strong>Статус:</strong>
+                                {% if shop.state %}
+                                    <span class="badge bg-success">Принимает заказы</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Не принимает заказы</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>Товаров в наличии:</strong> {{ stats.products.total_products }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <form method="post" action="{% url 'supplier-toggle-state' %}">
+                                {% csrf_token %}
+                                {% if shop.state %}
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="bi bi-toggle-off"></i> Выключить приём заказов
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-toggle-on"></i> Включить приём заказов
+                                    </button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <a href="{% url 'supplier-products' %}" class="btn btn-primary w-100">
+                        <i class="bi bi-box-seam"></i> Управление товарами
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'supplier-upload' %}" class="btn btn-info w-100">
+                        <i class="bi bi-upload"></i> Загрузить прайс-лист
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'supplier-orders' %}" class="btn btn-success w-100">
+                        <i class="bi bi-cart-check"></i> Заказы
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Статистика товаров</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Всего товаров:</span>
+                                    <span class="badge bg-primary">{{ stats.products.total_products }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>В наличии:</span>
+                                    <span class="badge bg-success">{{ stats.products.available_products }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Нет в наличии:</span>
+                                    <span class="badge bg-danger">{{ stats.products.out_of_stock }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Общее количество товаров на складе:</span>
+                                    <span class="badge bg-info">{{ stats.products.total_quantity }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Статистика заказов (30 дней)</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Всего заказов:</span>
+                                    <span class="badge bg-primary">{{ stats.orders.total_orders }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Товаров продано:</span>
+                                    <span class="badge bg-success">{{ stats.orders.total_items_sold }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Выручка:</span>
+                                    <span class="badge bg-info">{{ stats.orders.total_revenue }} руб.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if stats.popular_products %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Популярные товары</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Продано</th>
+                                    <th>Выручка</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in stats.popular_products %}
+                                <tr>
+                                    <td>{{ product.product_name }}</td>
+                                    <td>{{ product.total_sold }}</td>
+                                    <td>{{ product.total_revenue }} руб.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

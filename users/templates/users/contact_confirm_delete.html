@@ -1,0 +1,81 @@
+{% extends "products/base.html" %}
+
+{% block title %}Удаление контакта - YaroslavShop{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'frontend-profile' %}">Профиль</a></li>
+            <li class="breadcrumb-item active">Удаление контакта</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Подтверждение удаления
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="bi bi-exclamation-circle me-2"></i>Внимание!
+                        </h5>
+                        <p class="mb-0">Вы собираетесь удалить контакт. Это действие нельзя отменить.</p>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Информация о контакте</h5>
+                            <p><strong>Тип:</strong> 
+                                <span class="badge bg-{% if contact.contact_type == 'shipping' %}primary{% else %}info{% endif %}">
+                                    {{ contact.get_contact_type_display }}
+                                </span>
+                            </p>
+                            <p><strong>Адрес:</strong> {{ contact.get_full_address }}</p>
+                            <p><strong>Телефон:</strong> {{ contact.phone }}</p>
+                            {% if contact.description %}
+                            <p><strong>Описание:</strong> {{ contact.description }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'frontend-profile' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-arrow-left me-1"></i>Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Да, удалить контакт
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Предотвращение множественной отправки формы
+        const form = document.querySelector('form');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        
+        if (form && submitBtn) {
+            form.addEventListener('submit', function(e) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Удаление...';
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "products/base.html" %}
+
+{% block title %}Корзина{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>🛒 Корзина покупок</h1>
+
+        {% if cart_items %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Товар</th>
+                        <th>Цена</th>
+                        <th>Количество</th>
+                        <th>Стоимость</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.product_info.product.name }}</strong><br>
+                            <small class="text-muted">
+                                Магазин: {{ item.product_info.shop.name }}<br>
+                                Модель: {{ item.product_info.model|default:"-" }}
+                            </small>
+                        </td>
+                        <td>{{ item.product_info.price }} руб.</td>
+                        <td>
+                            <form method="post" action="{% url 'buyer-update-cart' item.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <div class="input-group input-group-sm" style="width: 120px;">
+                                    <input type="number" name="quantity" value="{{ item.quantity }}"
+                                           min="1" max="{{ item.product_info.quantity }}"
+                                           class="form-control">
+                                    <button type="submit" class="btn btn-outline-primary">✓</button>
+                                </div>
+                            </form>
+                        </td>
+                        <td><strong>{{ item.total_price }} руб.</strong></td>
+                        <td>
+                            <a href="{% url 'buyer-remove-from-cart' item.id %}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Удалить товар из корзины?')">
+                                ✕ Удалить
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between mb-3">
+            <a href="{% url 'buyer-catalog' %}" class="btn btn-outline-secondary">
+                ← Продолжить покупки
+            </a>
+            <a href="{% url 'buyer-clear-cart' %}" class="btn btn-warning"
+               onclick="return confirm('Очистить всю корзину?')">
+                🗑️ Очистить корзину
+            </a>
+        </div>
+
+        {% else %}
+        <div class="alert alert-info">
+            <h4>Корзина пуста</h4>
+            <p>Добавьте товары из каталога, чтобы сделать заказ.</p>
+            <a href="{% url 'buyer-catalog' %}" class="btn btn-primary">
+                Перейти к товарам
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Итоги</h4>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td>Товаров:</td>
+                        <td class="text-end">{{ cart.total_items }} шт.</td>
+                    </tr>
+                    <tr>
+                        <td>Общая стоимость:</td>
+                        <td class="text-end"><strong>{{ cart.total_price }} руб.</strong></td>
+                    </tr>
+                </table>
+
+                {% if cart_items %}
+                <div class="d-grid gap-2">
+                    {% if user_contacts %}
+                    <a href="{% url 'buyer-checkout' %}" class="btn btn-success btn-lg">
+                         Оформить заказ
+                    </a>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <small>Для оформления заказа добавьте контактную информацию</small>
+                        <a href="{% url 'profile' %}" class="btn btn-sm btn-outline-warning mt-2">
+                            Добавить контакт
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

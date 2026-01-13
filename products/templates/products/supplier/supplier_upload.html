@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Загрузка прайс-листа{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Загрузка прайс-листа</h1>
+
+    <div class="mb-3">
+        <a href="{% url 'supplier-dashboard' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Загрузить YAML файл</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" action="{% url 'supplier-upload-price' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Выберите YAML файл</label>
+                            <input type="file" class="form-control" name="file" accept=".yaml,.yml" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload"></i> Загрузить
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Пример формата YAML</h5>
+                </div>
+                <div class="card-body">
+                    <pre><code>shop: "Название магазина"
+categories:
+  - id: 1
+    name: "Электроника"
+goods:
+  - id: 1001
+    name: "Смартфон"
+    category: 1
+    price: 25000.00
+    quantity: 5
+    model: "Model X"</code></pre>
+                    <a href="{% url 'download-yaml-template' %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-download"></i> Скачать шаблон
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

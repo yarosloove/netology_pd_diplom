@@ -1,0 +1,74 @@
+{% extends "products/base.html" %}
+
+{% block title %}Изменение статуса заказа - {{ shop.name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'supplier-orders' %}">Мои заказы</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'supplier-order-detail' order.id %}">Заказ №{{ order.id }}</a></li>
+        <li class="breadcrumb-item active">Изменение статуса</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Изменение статуса заказа</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6>Информация о заказе:</h6>
+                    <p><strong>Номер заказа:</strong> №{{ order.id }}</p>
+                    <p><strong>Покупатель:</strong> {{ order.customer_name }}</p>
+                    <p><strong>Текущий статус:</strong>
+                        <span class="badge bg-{{ order.status_color }}">{{ order.status_display }}</span>
+                    </p>
+                    <p><strong>Дата создания:</strong> {{ order.created_at|date:"d.m.Y H:i" }}</p>
+                    <p><strong>Контакт:</strong> {{ order.contact.city }}, {{ order.contact.address }}</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Новый статус:</label>
+                        <select name="status" id="status" class="form-select" required>
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}"
+                                    {% if order.status == value %}selected{% endif %}
+                                    {% if value == 'new' and order.status != 'new' %}disabled{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">
+                            Статус можно изменить только в порядке:
+                            <strong>новый → подтверждён → собран → отправлен → доставлен</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Комментарий (необязательно):</label>
+                        <textarea name="comment" id="comment" class="form-control" rows="3"
+                                  placeholder="Например: Трек-номер для отслеживания..."></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Обновить статус
+                        </button>
+                        <a href="{% url 'supplier-order-detail' order.id %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Назад к заказу
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

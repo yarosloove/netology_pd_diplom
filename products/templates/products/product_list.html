@@ -1,0 +1,227 @@
+{% extends "products/base.html" %}
+
+{% block title %}Каталог товаров - YaroslavShop{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+        {% if is_supplier %}
+        <li class="breadcrumb-item active">Мои товары</li>
+        {% else %}
+        <li class="breadcrumb-item active">Товары</li>
+        {% endif %}
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-box-seam"></i>
+            {% if is_supplier %}
+            Мои товары
+            {% else %}
+            Каталог товаров
+            {% endif %}
+        </h1>
+        <p class="text-muted">Найдено товаров: {{ products_list|length }}</p>
+    </div>
+    {% if not is_supplier %}
+    <div class="col-md-4">
+
+        <div class="dropdown float-end">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button"
+                    data-bs-toggle="dropdown">
+                <i class="bi bi-sort-down"></i> Сортировка
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?sort=price_asc{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_shop %}&shop={{ selected_shop }}{% endif %}">По цене (возр.)</a></li>
+                <li><a class="dropdown-item" href="?sort=price_desc{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_shop %}&shop={{ selected_shop }}{% endif %}">По цене (убыв.)</a></li>
+                <li><a class="dropdown-item" href="?sort=name{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_shop %}&shop={{ selected_shop }}{% endif %}">По названию</a></li>
+                <li><a class="dropdown-item" href="?sort=new{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_shop %}&shop={{ selected_shop }}{% endif %}">Сначала новые</a></li>
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+
+<div class="card mb-4">
+    <div class="card-body">
+        {% if is_supplier %}
+        <form method="get" action="{% url 'supplier-products' %}" class="row g-3">
+            <div class="col-md-8">
+                <input type="text" name="search" class="form-control"
+                       placeholder="Поиск по названию..." value="{{ search_query|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Найти
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <form method="get" action="{% url 'buyer-catalog' %}" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control"
+                       placeholder="Поиск по названию..." value="{{ search_query|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">Все категории</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}"
+                            {% if category.id|stringformat:"s" == selected_category %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="shop" class="form-select">
+                    <option value="">Все магазины</option>
+                    {% for shop in shops %}
+                    <option value="{{ shop.id }}"
+                            {% if shop.id|stringformat:"s" == selected_shop %}selected{% endif %}>
+                        {{ shop.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel"></i> Применить
+                </button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if products_list %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+    {% for item in products_list %}
+    <div class="col">
+        <div class="card h-100 product-card">
+            <div class="card-img-container">
+                {% if item.product.image_url %}
+                <img src="{{ item.product.image_url }}" class="card-img-top" alt="{{ item.product.name }}">
+                {% else %}
+                <div class="d-flex align-items-center justify-content-center h-100">
+                    <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ item.product.name|truncatechars:60 }}</h5>
+                <p class="card-text text-muted small mb-2">{{ item.product.category.name }}</p>
+
+                {% if item.product.description %}
+                <p class="card-text small flex-grow-1">{{ item.product.description|truncatechars:100 }}</p>
+                {% endif %}
+
+                <div class="mt-auto">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="price">{{ item.min_price }} ₽</span>
+                        {% if not is_supplier %}
+                        <span class="badge bg-success">
+                            <i class="bi bi-check-circle"></i> В наличии
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if not is_supplier and item.shops_count > 1 %}
+                    <p class="small text-muted mb-2">
+                        <i class="bi bi-shop"></i> В {{ item.shops_count }} магазин{{ item.shops_count|pluralize:"ах" }}
+                    </p>
+                    {% endif %}
+
+                    {% if is_supplier %}
+                    <div class="mt-2">
+                        <p class="small mb-1"><strong>Ваша цена:</strong> {{ item.price }} ₽</p>
+                        <p class="small mb-1"><strong>Количество:</strong> {{ item.quantity }} шт.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card-footer bg-white">
+                <div class="d-grid gap-2">
+                    {% if is_supplier %}
+                    <a href="{% url 'product-detail' item.product.id %}" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> Просмотр
+                    </a>
+                    {% else %}
+                    <a href="{% url 'buyer-product-detail' item.product.id %}" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> Подробнее
+                    </a>
+                    {% endif %}
+
+                    {% if user.is_authenticated and not is_supplier %}
+                    <form action="{% url 'buyer-add-to-cart' item.product.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-success w-100">
+                            <i class="bi bi-cart-plus"></i> В корзину
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-5" aria-label="Навигация по страницам">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_shop %}&shop={{ selected_shop }}{% endif %}{% if sort_option %}&sort={{ sort_option }}{% endif %}">
+                <i class="bi bi-chevron-left"></i> Назад
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active">
+                <span class="page-link">{{ num }}</span>
+            </li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_shop %}&shop={{ selected_shop }}{% endif %}{% if sort_option %}&sort={{ sort_option }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_shop %}&shop={{ selected_shop }}{% endif %}{% if sort_option %}&sort={{ sort_option }}{% endif %}">
+                Вперед <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-emoji-frown" style="font-size: 4rem; color: #6c757d;"></i>
+    <h3 class="mt-3">Товары не найдены</h3>
+    <p class="text-muted">Попробуйте изменить параметры поиска</p>
+    {% if is_supplier %}
+    <a href="{% url 'supplier-products' %}" class="btn btn-primary mt-3">
+        <i class="bi bi-arrow-clockwise"></i> Сбросить поиск
+    </a>
+    {% else %}
+    <a href="{% url 'buyer-catalog' %}" class="btn btn-primary mt-3">
+        <i class="bi bi-arrow-clockwise"></i> Сбросить фильтры
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

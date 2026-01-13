@@ -1,0 +1,178 @@
+{% extends "products/base.html" %}
+
+{% block title %}{% if contact %}Редактирование{% else %}Добавление{% endif %} контакта{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    {% if contact %}️ Редактирование контакта{% else %}＋ Добавление контакта{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <strong>Пожалуйста, исправьте ошибки:</strong>
+                    <ul class="mb-0">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ field }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="contact_type" class="form-label">Тип контакта *</label>
+                                <select class="form-select" id="contact_type" name="contact_type" required>
+                                    <option value="shipping" {% if form.contact_type.value == 'shipping' %}selected{% endif %}>
+                                        Адрес доставки
+                                    </option>
+                                    <option value="billing" {% if form.contact_type.value == 'billing' %}selected{% endif %}>
+                                        Платежный адрес
+                                    </option>
+                                </select>
+                                {% if form.contact_type.errors %}
+                                <div class="text-danger small">{{ form.contact_type.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="city" class="form-label">Город *</label>
+                                <input type="text" class="form-control" id="city" name="city"
+                                       value="{{ form.city.value|default_if_none:'' }}" required>
+                                {% if form.city.errors %}
+                                <div class="text-danger small">{{ form.city.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="street" class="form-label">Улица *</label>
+                                <input type="text" class="form-control" id="street" name="street"
+                                       value="{{ form.street.value|default_if_none:'' }}" required>
+                                {% if form.street.errors %}
+                                <div class="text-danger small">{{ form.street.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="house" class="form-label">Дом *</label>
+                                        <input type="text" class="form-control" id="house" name="house"
+                                               value="{{ form.house.value|default_if_none:'' }}" required>
+                                        {% if form.house.errors %}
+                                        <div class="text-danger small">{{ form.house.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="apartment" class="form-label">Квартира</label>
+                                        <input type="text" class="form-control" id="apartment" name="apartment"
+                                               value="{{ form.apartment.value|default_if_none:'' }}">
+                                        {% if form.apartment.errors %}
+                                        <div class="text-danger small">{{ form.apartment.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="structure" class="form-label">Корпус</label>
+                                        <input type="text" class="form-control" id="structure" name="structure"
+                                               value="{{ form.structure.value|default_if_none:'' }}">
+                                        {% if form.structure.errors %}
+                                        <div class="text-danger small">{{ form.structure.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="building" class="form-label">Строение</label>
+                                        <input type="text" class="form-control" id="building" name="building"
+                                               value="{{ form.building.value|default_if_none:'' }}">
+                                        {% if form.building.errors %}
+                                        <div class="text-danger small">{{ form.building.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Телефон *</label>
+                                <input type="tel" class="form-control" id="phone" name="phone"
+                                       value="{{ form.phone.value|default_if_none:'' }}" required>
+                                {% if form.phone.errors %}
+                                <div class="text-danger small">{{ form.phone.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Описание (комментарий)</label>
+                                <textarea class="form-control" id="description" name="description" rows="3">{{ form.description.value|default_if_none:'' }}</textarea>
+                                {% if form.description.errors %}
+                                <div class="text-danger small">{{ form.description.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary" id="submit-btn">
+                            {% if contact %}Сохранить изменения{% else %}Добавить контакт{% endif %}
+                        </button>
+                        <a href="{% url 'frontend-profile' %}" class="btn btn-outline-secondary">
+                            ← Назад к профилю
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', function(e) {
+        if (submitBtn.disabled) {
+            e.preventDefault();
+            return false;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Сохраняем...';
+    });
+
+    // Восстановить кнопку при ошибках валидации браузера
+    form.addEventListener('invalid', function(e) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '{% if contact %}Сохранить изменения{% else %}Добавить контакт{% endif %}';
+    }, true);
+});
+</script>
+
+
+<style>
+.spinner-border {
+    vertical-align: middle;
+    margin-right: 8px;
+}
+</style>
+{% endblock %}

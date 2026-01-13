@@ -1,0 +1,54 @@
+{% extends "products/base.html" %}
+
+{% block title %}Регистрация успешна{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Регистрация успешно завершена!</h4>
+            </div>
+            <div class="card-body">
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                         Подтверждение Email
+                    </div>
+                    <div class="card-body">
+                        <p>На ваш email <strong>{{ user_email }}</strong> отправлено письмо с кодом подтверждения.</p>
+
+                        <div class="alert alert-warning">
+                            <h6> Важно!</h6>
+                            <p class="mb-0">Без подтверждения email вы не сможете совершать покупки.</p>
+                        </div>
+
+                        <div class="mt-4">
+                            <a href="{% url 'frontend-confirm-email' %}" class="btn btn-primary">
+                                Ввести код подтверждения
+                            </a>
+                            <a href="{% url 'frontend-login' %}" class="btn btn-outline-secondary">
+                                Вернуться к входу
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"> Полезная информация</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <p class="mb-0">
+                                <strong>Не пришло письмо?</strong> Скопируйте код из консоли Django.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

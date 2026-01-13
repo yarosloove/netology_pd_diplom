@@ -1,0 +1,378 @@
+{% extends "products/base.html" %}
+
+{% block title %}Магазины - YaroslavShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .shop-card {
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .shop-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border-color: #0d6efd;
+    }
+    .shop-image-container {
+        height: 200px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .shop-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .shop-status {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+    }
+    .shop-badge {
+        font-size: 0.8rem;
+    }
+    .stats-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    .stats-icon {
+        width: 30px;
+        height: 30px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+        <li class="breadcrumb-item active">Магазины</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-3"><i class="bi bi-shop"></i> Магазины</h1>
+            <p class="text-muted">Найдено магазинов: {{ page_obj.paginator.count }}</p>
+        </div>
+        <div class="col-md-4">
+            <div class="dropdown float-end">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-filter"></i> Статус
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="?status=all">Все магазины</a></li>
+                    <li><a class="dropdown-item" href="?status=open">Только открытые</a></li>
+                    <li><a class="dropdown-item" href="?status=closed">Только закрытые</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Всего магазинов</h6>
+                            <h3 class="mb-0">{{ total_shops }}</h3>
+                        </div>
+                        <i class="bi bi-shop" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Открыто</h6>
+                            <h3 class="mb-0">{{ open_shops }}</h3>
+                        </div>
+                        <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Закрыто</h6>
+                            <h3 class="mb-0">{{ closed_shops }}</h3>
+                        </div>
+                        <i class="bi bi-x-circle" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Всего товаров</h6>
+                            <h3 class="mb-0">{{ total_products }}</h3>
+                        </div>
+                        <i class="bi bi-box" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if page_obj %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        {% for shop_data in page_obj %}
+        {% with shop=shop_data.shop product_count=shop_data.product_count %}
+        <div class="col">
+            <div class="card h-100 shop-card">
+                <div class="shop-image-container position-relative">
+                    {% if shop.image_url %}
+                    <img src="{{ shop.image_url }}" alt="{{ shop.name }}">
+                    {% else %}
+                    <div class="d-flex flex-column align-items-center justify-content-center h-100 text-white">
+                        <i class="bi bi-shop" style="font-size: 4rem;"></i>
+                        <h5 class="mt-3">{{ shop.name }}</h5>
+                    </div>
+                    {% endif %}
+
+                    <div class="shop-status">
+                        {% if shop.state %}
+                        <span class="badge bg-success shop-badge">
+                            <i class="bi bi-check-circle"></i> Открыт
+                        </span>
+                        {% else %}
+                        <span class="badge bg-danger shop-badge">
+                            <i class="bi bi-x-circle"></i> Закрыт
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title mb-3">{{ shop.name }}</h5>
+
+                    {% if shop.description %}
+                    <p class="card-text text-muted small mb-3">
+                        {{ shop.description|truncatechars:120 }}
+                    </p>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="stats-item">
+                                    <div class="stats-icon">
+                                        <i class="bi bi-box text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">{{ product_count }}</div>
+                                        <small>товаров</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stats-item">
+                                    <div class="stats-icon">
+                                        <i class="bi bi-calendar text-success"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">{{ shop.created_at|date:"d.m.Y" }}</div>
+                                        <small>создан</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if shop.address or shop.phone or shop.email %}
+                    <div class="mt-auto">
+                        <small class="text-muted d-block mb-2">Контакты:</small>
+                        {% if shop.address %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-geo-alt text-primary"></i>
+                            <small class="text-truncate">{{ shop.address|truncatechars:30 }}</small>
+                        </div>
+                        {% endif %}
+                        {% if shop.phone %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-telephone text-success"></i>
+                            <small>{{ shop.phone }}</small>
+                        </div>
+                        {% endif %}
+                        {% if shop.email %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-envelope text-info"></i>
+                            <small class="text-truncate">{{ shop.email|truncatechars:25 }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-footer bg-white border-top-0">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'shop-detail' shop.id %}" class="btn btn-primary">
+                            <i class="bi bi-eye"></i> Подробнее
+                        </a>
+                        {% if shop.url %}
+                        <a href="{{ shop.url }}" target="_blank" class="btn btn-outline-secondary">
+                            <i class="bi bi-link-45deg"></i> Сайт магазина
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'product-list' %}?shop={{ shop.id }}" class="btn btn-outline-success">
+                            <i class="bi bi-box"></i> Товары магазина
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <nav aria-label="Навигация по страницам" class="mb-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    <i class="bi bi-chevron-double-left"></i> Первая
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    <i class="bi bi-chevron-left"></i> Назад
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link"><i class="bi bi-chevron-double-left"></i> Первая</span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link"><i class="bi bi-chevron-left"></i> Назад</span>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+                </li>
+                {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    Вперед <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    Последняя <i class="bi bi-chevron-double-right"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Вперед <i class="bi bi-chevron-right"></i></span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Последняя <i class="bi bi-chevron-double-right"></i></span>
+            </li>
+            {% endif %}
+        </ul>
+
+        <div class="text-center text-muted mt-2">
+            <small>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</small>
+        </div>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5 my-5">
+        <div class="mb-4">
+            <i class="bi bi-shop-slash" style="font-size: 5rem; color: #6c757d;"></i>
+        </div>
+        <h3 class="mb-3">Магазины не найдены</h3>
+        <p class="text-muted mb-4">Попробуйте изменить параметры фильтрации</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="{% url 'shop-list' %}" class="btn btn-primary">
+                <i class="bi bi-arrow-clockwise"></i> Сбросить фильтры
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-house"></i> На главную
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Подсветка активного статуса
+        const statusParam = new URLSearchParams(window.location.search).get('status');
+        if (statusParam) {
+            document.querySelectorAll('.dropdown-menu .dropdown-item').forEach(item => {
+                if (item.textContent.includes(statusParam === 'all' ? 'Все' :
+                                              statusParam === 'open' ? 'Открытые' : 'Закрытые')) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        // Анимация карточек
+        const shopCards = document.querySelectorAll('.shop-card');
+        shopCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+
+        // Клик по карточке (кроме кнопок)
+        shopCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (!e.target.closest('a') && !e.target.closest('button')) {
+                    const link = this.querySelector('a.btn-primary');
+                    if (link) {
+                        window.location.href = link.href;
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

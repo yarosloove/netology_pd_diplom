@@ -1,0 +1,60 @@
+{% extends "products/base.html" %}
+
+{% block title %}Подтверждение Email{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"> Подтверждение Email</h4>
+            </div>
+            <div class="card-body">
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <p>Для активации вашего аккаунта введите код подтверждения.</p>
+                        
+                        <div class="alert alert-info">
+                            <h6>Где найти код подтверждения?</h6>
+                            <ol class="mb-0">
+                                <li>Проверьте вашу электронную почту</li>
+                                <li>Найдите письмо от YaroslavShop с темой "Подтверждение регистрации"</li>
+                                <li>Скопируйте код подтверждения из письма</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="token" class="form-label">Код подтверждения:</label>
+                        <input type="text" class="form-control" id="token" name="token" 
+                               value="{{ token }}" placeholder="Введите 6-значный код" required>
+                        <div class="form-text">Код был отправлен на указанный при регистрации email</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">Подтвердить Email</button>
+                        <a href="{% url 'frontend-login' %}" class="btn btn-outline-secondary">Войти</a>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+
+
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

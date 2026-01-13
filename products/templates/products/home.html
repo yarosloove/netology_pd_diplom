@@ -1,0 +1,133 @@
+{% extends "products/base.html" %}
+
+{% block title %}Главная страница - YaroslavShop{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-4">Добро пожаловать в YaroslavShop!</h1>
+    <p class="lead">Лучший интернет-магазин электроники</p>
+
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <form method="get" action="{% url 'product-search' %}" class="input-group">
+                <input type="text" name="q" class="form-control form-control-lg"
+                       placeholder="Что вы ищете?" aria-label="Поиск товаров">
+                <button class="btn btn-primary btn-lg" type="submit">
+                    <i class="bi bi-search"></i> Найти
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row text-center mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h2 class="text-primary">{{ shops_count|default:"0" }}</h2>
+                <p class="card-text">Магазинов</p>
+                <a href="{% url 'shop-list' %}" class="btn btn-outline-primary">Все магазины</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h2 class="text-success">{{ products_count|default:"0" }}</h2>
+                <p class="card-text">Товаров</p>
+                <a href="{% url 'product-list' %}" class="btn btn-outline-success">Все товары</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h2 class="text-warning">{{ categories_count|default:"0" }}</h2>
+                <p class="card-text">Категорий</p>
+                <a href="{% url 'product-list' %}" class="btn btn-outline-warning">Категории</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if featured_products %}
+<div class="mb-5">
+    <h2 class="mb-4"><i class="bi bi-star"></i> Популярные товары</h2>
+    <div class="row row-cols-1 row-cols-md-4 g-4">
+        {% for product in featured_products|slice:":8" %}
+        <div class="col">
+            <div class="card h-100 product-card">
+                <div class="card-img-container">
+                    {% if product.image_url %}
+                    <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}">
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100">
+                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name|truncatechars:50 }}</h5>
+                    <p class="card-text text-muted small">
+                        {% if product.category %}{{ product.category.name }}{% else %}Без категории{% endif %}
+                    </p>
+                    <p class="price">{{ product.get_min_price }} ₽</p>
+                    {% if product.is_available %}
+                    <span class="badge bg-success">В наличии</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Нет в наличии</span>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a href="{% url 'product-detail' product.id %}" class="btn btn-primary w-100">
+                        <i class="bi bi-eye"></i> Подробнее
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+        <a href="{% url 'product-list' %}" class="btn btn-outline-primary">Все товары</a>
+    </div>
+</div>
+{% endif %}
+
+{% if latest_shops %}
+<div class="mb-5">
+    <h2 class="mb-4"><i class="bi bi-building"></i> Новые магазины</h2>
+    <div class="row">
+        {% for shop in latest_shops|slice:":3" %}
+        <div class="col-md-4">
+            <div class="card h-100 shop-card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ shop.name }}</h5>
+                    <p class="card-text">{{ shop.description|truncatechars:100 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge {% if shop.state %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ shop.state|yesno:"Открыт,Закрыт" }}
+                        </span>
+                        <small class="text-muted">
+                            {% if shop.get_products_count %}
+                            Товаров: {{ shop.get_products_count }}
+                            {% else %}
+                            Товаров: 0
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    <a href="{% url 'shop-detail' shop.id %}" class="btn btn-outline-primary w-100">
+                        Перейти в магазин
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+        <a href="{% url 'shop-list' %}" class="btn btn-outline-primary">Все магазины</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

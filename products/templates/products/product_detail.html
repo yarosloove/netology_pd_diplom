@@ -1,0 +1,239 @@
+{% extends "products/base.html" %}
+
+{% block title %}{{ product.name }} - YaroslavShop{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+        {% if is_supplier %}
+        <li class="breadcrumb-item"><a href="{% url 'supplier-products' %}">Мои товары</a></li>
+        {% else %}
+        <li class="breadcrumb-item"><a href="{% url 'product-list' %}">Товары</a></li>
+        {% endif %}
+        {% if product.category %}
+        <li class="breadcrumb-item"><a href="{% url 'product-list' %}?category={{ product.category.id }}">{{ product.category.name }}</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active">{{ product.name|truncatechars:30 }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                {% if product.image_url %}
+                <img src="{{ product.image_url }}" class="img-fluid" alt="{{ product.name }}" style="max-height: 400px;">
+                {% else %}
+                <div class="bg-light p-5 rounded">
+                    <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                    <p class="mt-3 text-muted">Нет изображения</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h1 class="card-title">{{ product.name }}</h1>
+                {% if product.category %}
+                <p class="text-muted">{{ product.category.name }}</p>
+                {% endif %}
+
+                {% if product.description %}
+                <div class="mb-4">
+                    <h5>Описание</h5>
+                    <p>{{ product.description }}</p>
+                </div>
+                {% endif %}
+
+                <div class="mb-4">
+                    {% if min_price %}
+                    <h4 class="price mb-3">{{ min_price }} ₽</h4>
+
+                    {% if product_infos %}
+                    <span class="badge bg-success">
+                        <i class="bi bi-check-circle"></i> В наличии
+                    </span>
+                    <small class="text-muted ms-2">в {{ product_infos.count }} магазин{{ product_infos.count|pluralize:"ах" }}</small>
+                    {% else %}
+                    <span class="badge bg-secondary">
+                        <i class="bi bi-x-circle"></i> Нет в наличии
+                    </span>
+                    {% endif %}
+                    {% else %}
+                    <h4 class="text-muted mb-3">Цена не указана</h4>
+                    <span class="badge bg-secondary">
+                        <i class="bi bi-x-circle"></i> Нет в наличии
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if is_supplier %}
+                <div class="supplier-actions">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'supplier-products' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Назад к моим товарам
+                        </a>
+
+                        {% if is_own_product and product_info %}
+                        <a href="{% url 'supplier-products' %}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Редактировать товар
+                            <small class="d-block text-muted mt-1">(через список товаров)</small>
+                        </a>
+                        {% else %}
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-info-circle"></i> Этот товар принадлежит другому магазину
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if is_own_product and product_info %}
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6><i class="bi bi-shop"></i> В вашем магазине:</h6>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <strong>Цена:</strong> {{ product_info.price }} ₽<br>
+                                <strong>РРЦ:</strong> {{ product_info.price_rrc }} ₽
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Количество:</strong> {{ product_info.quantity }} шт.<br>
+                                <strong>Модель:</strong> {{ product_info.model|default:"Не указана" }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% else %}
+                <div class="buyer-actions">
+                    {% if product_infos and user.is_authenticated %}
+                    <form action="{% url 'add-to-cart' product.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="bi bi-cart-plus"></i> Добавить в корзину
+                        </button>
+                    </form>
+                    {% elif not user.is_authenticated and product_infos %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle"></i> Чтобы добавлять товары в корзину, нужно
+                        <a href="{% url 'login' %}" class="alert-link">войти</a> в систему
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if product_infos and not is_supplier %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-shop"></i> Доступно в магазинах</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for product_info in product_infos %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ product_info.shop.name }}</h6>
+                                <small class="text-muted">Цена: {{ product_info.price }} ₽</small>
+                                <small class="text-muted ms-3">В наличии: {{ product_info.quantity }} шт.</small>
+                            </div>
+                            <a href="{% url 'shop-detail' product_info.shop.id %}" class="btn btn-sm btn-outline-primary">
+                                Перейти
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if is_supplier and is_own_product and product_info %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-shop"></i> Информация о вашем товаре</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Цена в вашем магазине:</strong> {{ product_info.price }} ₽</p>
+                        <p><strong>Рекомендуемая цена:</strong> {{ product_info.price_rrc }} ₽</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Остаток на складе:</strong> {{ product_info.quantity }} шт.</p>
+                        <p><strong>Модель:</strong> {{ product_info.model|default:"Не указана" }}</p>
+                    </div>
+                </div>
+
+                {% if product_info.product_parameters.all %}
+                <h6 class="mt-3">Параметры:</h6>
+                <ul class="list-unstyled">
+                    {% for param in product_info.product_parameters.all %}
+                    <li><small>{{ param.parameter.name }}: {{ param.value }}</small></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if similar_products and not is_supplier %}
+<div class="mt-5">
+    <h3>Похожие товары</h3>
+    <div class="row row-cols-1 row-cols-md-4 g-4 mt-3">
+        {% for similar in similar_products %}
+        <div class="col">
+            <div class="card h-100 product-card">
+                <div class="card-img-container">
+                    {% if similar.image_url %}
+                    <img src="{{ similar.image_url }}" class="card-img-top" alt="{{ similar.name }}">
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100">
+                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">{{ similar.name|truncatechars:50 }}</h6>
+                    <p class="price mb-2">{{ similar.get_min_price }} ₽</p>
+                    <a href="{% url 'product-detail' similar.id %}" class="btn btn-sm btn-outline-primary w-100">
+                        Подробнее
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if is_supplier and is_own_product and supplier_similar_products %}
+<div class="mt-5">
+    <h3>Другие ваши товары в этой категории</h3>
+    <div class="row row-cols-1 row-cols-md-4 g-4 mt-3">
+        {% for similar in supplier_similar_products %}
+        <div class="col">
+            <div class="card h-100 product-card">
+                <div class="card-body">
+                    <h6 class="card-title">{{ similar.product.name|truncatechars:50 }}</h6>
+                    <p class="price mb-2">{{ similar.price }} ₽</p>
+                    <p class="text-muted small mb-2">Остаток: {{ similar.quantity }} шт.</p>
+                    <a href="{% url 'product-detail' similar.product.id %}" class="btn btn-sm btn-outline-info w-100">
+                        <i class="bi bi-eye"></i> Просмотр
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

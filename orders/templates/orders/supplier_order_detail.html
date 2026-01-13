@@ -1,0 +1,468 @@
+{% extends "products/base.html" %}
+
+{% block title %}Детали заказа{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'supplier-orders' %}">Мои заказы</a></li>
+        <li class="breadcrumb-item active">Заказ №{{ order.id|default:"?" }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    {% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col">
+            <h2>
+                <i class="bi bi-receipt"></i>
+                {% if order and order.id %}
+                    Заказ №{{ order.id }}
+                {% else %}
+                    Детали заказа
+                {% endif %}
+            </h2>
+            <p class="text-muted">Магазин: {{ shop.name }}</p>
+        </div>
+    </div>
+
+    {% if order %}
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Основная информация</h5>
+                        <span class="badge bg-{{ order.status_color|default:'secondary' }} fs-6">
+                            {{ order.status_display|default:order.status }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong><i class="bi bi-calendar"></i> Дата создания:</strong><br>
+                                {{ order.created_at|date:"d.m.Y H:i" }}</p>
+                            <p><strong><i class="bi bi-box"></i> Товаров:</strong><br>
+                                {{ order.total_items|default:"0" }} шт.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong><i class="bi bi-cash-coin"></i> Сумма заказа:</strong><br>
+                                <span class="fs-5">{{ order.total_price|default:"0" }} ₽</span></p>
+                            <p><strong><i class="bi bi-person"></i> Покупатель:</strong><br>
+                                {{ order.customer_name|default:"Не указано" }}</p>
+                        </div>
+                    </div>
+
+                    {% if order.contact %}
+                    <hr>
+                    <h6><i class="bi bi-geo-alt"></i> Контакт для доставки:</h6>
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <p><strong>Город:</strong> {{ order.contact.city|default:"Не указан" }}</p>
+                            <p><strong>Адрес:</strong> {{ order.contact.address|default:"Не указан" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Телефон:</strong> {{ order.contact.phone|default:"Не указан" }}</p>
+                            {% if order.contact.email %}
+                            <p><strong>Email:</strong> {{ order.contact.email }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> Действия</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if order.status != 'delivered' and order.status != 'canceled' %}
+                        <a href="{% url 'supplier-order-update-status' order.id %}" class="btn btn-primary">
+                            <i class="bi bi-pencil-square"></i> Изменить статус
+                        </a>
+                        {% endif %}
+
+                        <a href="{% url 'supplier-orders' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Назад к заказам
+                        </a>
+
+                        <button class="btn btn-outline-dark" onclick="window.print()">
+                            <i class="bi bi-printer"></i> Печать
+                        </button>
+                    </div>
+
+                    <div class="mt-3 small text-muted">
+                        <p><strong>Доступные статусы:</strong></p>
+                        <ul class="mb-0">
+                            <li>✅ <strong>Подтверждён</strong> - заказ принят в работу</li>
+                            <li>🛠️ <strong>Собран</strong> - товар упакован и готов к отправке</li>
+                            <li>🚚 <strong>Отправлен</strong> - товар передан в службу доставки</li>
+                            <li>🏠 <strong>Доставлен</strong> - заказ получен покупателем</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">
+                <i class="bi bi-cart-check"></i>
+                Товары в заказе
+                <span class="badge bg-primary">{{ order.items|length }}</span>
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if order.items %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="5%">#</th>
+                            <th width="50%">Товар</th>
+                            <th width="15%">Количество</th>
+                            <th width="15%">Цена</th>
+                            <th width="15%">Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if item.product_info and item.product_info.product %}
+                                        <div class="me-2">
+                                            {% if item.product_info.product.image_url %}
+                                            <img src="{{ item.product_info.product.image_url }}"
+                                                 alt="{{ item.product_info.product.name }}"
+                                                 style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                                            {% else %}
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="bi bi-box text-muted"></i>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <strong>{{ item.product_info.product.name }}</strong>
+                                            {% if item.product_info.model %}
+                                            <br><small class="text-muted">Модель: {{ item.product_info.model }}</small>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-danger">
+                                            <i class="bi bi-exclamation-triangle"></i> Товар не найден
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary rounded-pill">
+                                    {{ item.quantity|default:"0" }} шт.
+                                </span>
+                            </td>
+                            <td>{{ item.price|default:"0" }} ₽</td>
+                            <td><strong>{{ item.total_price|default:"0" }} ₽</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="4" class="text-end">Итого:</th>
+                            <th class="fs-5">{{ order.total_price|default:"0" }} ₽</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-cart-x text-muted" style="font-size: 3rem;"></i>
+                <p class="mt-3 text-muted">Нет товаров в заказе</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if order.status_logs %}
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> История изменений статуса</h5>
+        </div>
+        <div class="card-body">
+            <div class="timeline">
+                {% for log in order.status_logs %}
+                <div class="timeline-item mb-3">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ log.user.get_full_name|default:log.user.email }}</strong>
+                            <small class="text-muted">{{ log.timestamp|date:"d.m.Y H:i" }}</small>
+                        </div>
+                        <div class="mt-1">
+                            <span class="badge bg-secondary me-2">{{ log.old_status }}</span>
+                            <i class="bi bi-arrow-right"></i>
+                            <span class="badge bg-{{ log.new_status_color|default:'success' }} ms-2">{{ log.new_status }}</span>
+                        </div>
+                        {% if log.message %}
+                        <p class="mt-1 mb-0 small">{{ log.message }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+
+    <div class="alert alert-warning">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle fs-3 me-3"></i>
+            <div>
+                <h5 class="mb-1">Данные заказа не загружены</h5>
+                <p class="mb-0">Попробуйте обновить страницу или вернуться к списку заказов.</p>
+            </div>
+        </div>
+        <div class="mt-3">
+            <a href="{% url 'supplier-orders' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Вернуться к списку заказов
+            </a>
+            <button onclick="location.reload()" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-arrow-clockwise"></i> Обновить страницу
+            </button>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -25px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #0d6efd;
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px #0d6efd;
+}
+
+.timeline-content {
+    padding-bottom: 15px;
+}
+
+/* СТИЛИ ДЛЯ ПЕЧАТИ */
+@media print {
+    @page {
+        margin: 0.5cm !important;
+        margin-top: 0.5cm !important;
+        margin-bottom: 0.5cm !important;
+
+        /* Явно отключаем колонтитулы */
+        margin-header: 0 !important;
+        margin-footer: 0 !important;
+
+        /* Убираем стандартные заголовки/подвалы */
+        prince-shrink-to-fit: none;
+    }
+
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    /* Скрываем ненужные элементы */
+    .breadcrumb,
+    .alert,
+    .card-header.bg-light h5 i,  /* иконки в заголовках */
+    .btn,
+    .badge,
+    .bg-light.py-2.border-bottom,
+    .timeline-marker,
+    .timeline::before,
+    .text-muted,
+    .btn-outline-dark {
+        display: none !important;
+    }
+    .col-md-4 {
+    display: none !important;
+    },
+
+
+
+
+    /* Убираем отступы и фон */
+    .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Карточки делаем плоскими */
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        margin-bottom: 20px !important;
+        page-break-inside: avoid; /* Не разрываем карточки между страницами */
+    }
+
+    .card-header {
+        background-color: #f8f9fa !important;
+        border-bottom: 2px solid #000 !important;
+        color: #000 !important;
+    }
+
+    .card-body {
+        padding: 10x !important;
+    }
+
+    /* Таблица для печати */
+    .table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    .table th,
+    .table td {
+        border: 1px solid #000 !important;
+        padding: 8px !important;
+        color: #000 !important;
+    }
+
+    .table thead {
+        background-color: #f8f9fa !important;
+    }
+
+    /* Заголовки */
+    h2, h5, h6 {
+        color: #000 !important;
+        margin-bottom: 10px !important;
+    }
+
+    /* Информация о заказе */
+    .row {
+        display: block !important;
+        margin: 0 !important;
+    }
+
+    .col-md-8 {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    /* История статусов */
+    .timeline-content {
+        border-bottom: 1px dashed #ccc !important;
+        margin-bottom: 10px !important;
+        padding-bottom: 10px !important;
+    }
+
+    /* Логотип или заголовок для печати */
+    .print-header {
+        display: block !important;
+        text-align: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #000;
+    }
+
+    .print-header h1 {
+        font-size: 24px;
+        margin: 0;
+    }
+
+    .print-footer {
+        display: block !important;
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 10px;
+        border-top: 1px solid #000;
+        font-size: 12px;
+    }
+
+    /* Номера страниц */
+    @page {
+        margin: 1.5cm;
+        @bottom-right {
+            content: "Страница " counter(page) " из " counter(pages);
+            font-size: 10px;
+        }
+    }
+
+    body {
+        font-size: 10px !important;
+        line-height: 1.4 !important;
+        color: #000 !important;
+        background: #fff !important;
+    }
+}
+</style>
+
+<div class="print-footer" style="display: none;">
+    <p>Документ сгенерирован автоматически. Подпись поставщика: ___________________</p>
+</div>
+
+<script>
+// Можно добавить скрипт для подготовки к печати
+document.addEventListener('DOMContentLoaded', function() {
+    window.addEventListener('beforeprint', function() {
+        // Показываем элементы для печати
+        document.querySelector('.print-header').style.display = 'block';
+        document.querySelector('.print-footer').style.display = 'block';
+    });
+
+    window.addEventListener('afterprint', function() {
+        // Скрываем элементы после печати
+        document.querySelector('.print-header').style.display = 'none';
+        document.querySelector('.print-footer').style.display = 'none';
+    });
+});
+</script>
+
+{% endblock %}

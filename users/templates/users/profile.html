@@ -1,0 +1,187 @@
+{% extends "products/base.html" %}
+
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Мой профиль</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if messages %}
+                    <div class="alert alert-success">
+                        {% for message in messages %}
+                        <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                        <small class="text-muted">Email нельзя изменить</small>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label">Имя</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name"
+                                       value="{{ user.first_name }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label">Фамилия</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name"
+                                       value="{{ user.last_name }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if user.is_shop %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="company" class="form-label">Компания</label>
+                                <input type="text" class="form-control" id="company" name="company"
+                                       value="{{ user.company }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="position" class="form-label">Должность</label>
+                                <input type="text" class="form-control" id="position" name="position"
+                                       value="{{ user.position }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Телефон</label>
+                        <input type="tel" class="form-control" id="phone" name="phone"
+                               value="{{ user.phone }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="date_of_birth" class="form-label">Дата рождения</label>
+                        <input type="date" class="form-control" id="date_of_birth" name="date_of_birth"
+                               value="{{ user.date_of_birth }}">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        <a href="{% url 'frontend-password_change' %}" class="btn btn-outline-warning">
+                            Сменить пароль
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Мои контакты</h5>
+                <a href="{% url 'frontend-contact_add' %}" class="btn btn-sm btn-success">
+                    ＋ Добавить контакт
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-3">
+                    <p>Отладка: {{ contacts|length }} контактов найдено</p>
+                    <p>User ID: {{ user.id }}</p>
+                </div>
+
+                {% if contacts %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Тип</th>
+                                <th>Адрес</th>
+                                <th>Телефон</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contact in contacts %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-{% if contact.contact_type == 'shipping' %}primary{% else %}info{% endif %}">
+                                        {{ contact.get_contact_type_display }}
+                                    </span>
+                                </td>
+                                <td>{{ contact.get_full_address }}</td>
+                                <td>{{ contact.phone }}</td>
+                                <td>
+                                    <a href="{% url 'frontend-contact_edit' contact.id %}" class="btn btn-sm btn-outline-primary">
+
+                                    </a>
+                                    <a href="{% url 'frontend-contact_delete' contact.id %}"
+                                       class="btn btn-sm btn-outline-danger"
+                                       onclick="return confirm('Удалить контакт?')">
+                                        🗑️
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <p>У вас нет сохраненных контактов.</p>
+                    <a href="{% url 'frontend-contact_add' %}" class="btn btn-sm btn-primary">
+                        Добавить первый контакт
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if user.is_shop %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Статистика магазина</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h3>{{ stats.products_count }}</h3>
+                                <p class="text-muted">Товаров</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h3>{{ stats.orders_count }}</h3>
+                                <p class="text-muted">Заказов</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h3>{{ stats.total_revenue }}</h3>
+                                <p class="text-muted">Выручка</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

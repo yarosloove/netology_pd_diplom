@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Настройки магазина{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card supplier-card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-shop me-2"></i>
+                    Мой магазин
+                </h6>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'supplier-dashboard' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-speedometer2 me-2"></i> Панель управления
+                </a>
+                <a href="{% url 'supplier-products' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-box-seam me-2"></i> Мои товары
+                    <span class="badge bg-primary float-end">{{ shop.product_infos.count }}</span>
+                </a>
+                <a href="{% url 'supplier-orders' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-receipt me-2"></i> Мои заказы
+                    <span class="badge bg-success float-end">{{ order_count|default:0 }}</span>
+                </a>
+                <a href="{% url 'supplier-upload' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-upload me-2"></i> Загрузить прайс
+                </a>
+                <a href="{% url 'supplier-settings' %}" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-gear me-2"></i> Настройки магазина
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-gear me-2"></i>
+                    Настройки магазина
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Название магазина *</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ shop.name }}" required>
+                        <div class="form-text">Это название будет видно покупателям</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="url" class="form-label">Сайт магазина</label>
+                        <input type="url" class="form-control" id="url" name="url" 
+                               value="{{ shop.url|default:'' }}" placeholder="https://example.com">
+                        <div class="form-text">Необязательно</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Статус магазина</label>
+                        <div class="form-control">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" 
+                                       id="stateToggle" {% if shop.state %}checked{% endif %} 
+                                       disabled>
+                                <label class="form-check-label" for="stateToggle">
+                                    {% if shop.state %}
+                                    <span class="text-success">
+                                        <i class="bi bi-check-circle me-1"></i>Принимает заказы
+                                    </span>
+                                    {% else %}
+                                    <span class="text-danger">
+                                        <i class="bi bi-x-circle me-1"></i>Не принимает заказы
+                                    </span>
+                                    {% endif %}
+                                </label>
+                                <div class="form-text">
+                                    Статус можно изменить в панели управления
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Информация о магазине</label>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <p class="mb-1"><strong>Владелец:</strong> {{ request.user.email }}</p>
+                                <p class="mb-1"><strong>Товаров в каталоге:</strong> {{ shop.product_infos.count }}</p>
+                                <p class="mb-1"><strong>Магазин создан:</strong> {{ shop.created_at|date:"d.m.Y H:i" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'supplier-dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Назад
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Сохранить изменения
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
